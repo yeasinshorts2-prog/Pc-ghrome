@@ -1,0 +1,27 @@
+name: Build Windows EXE
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Unzip
+        run: 7z x -y "*.zip" -oapp
+      - name: Install
+        working-directory: app
+        run: npm install -D -E electron@latest electron-builder@latest
+      - name: Build
+        working-directory: app
+        run: |
+          npm version 1.0.${{ github.run_number }} --no-git-tag-version
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ghrome-Windows
+          path: app/dist/*.exe
