@@ -13,6 +13,15 @@ jobs:
           node-version: 24
       - name: Unzip
         run: 7z x -y "*.zip" -oapp
+      - name: Resize icon
+        shell: pwsh
+        working-directory: app
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $img = [System.Drawing.Image]::FromFile("$PWD\icon.png")
+          $bmp = New-Object System.Drawing.Bitmap($img, 256, 256)
+          $img.Dispose()
+          $bmp.Save("$PWD\icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
       - name: Install
         working-directory: app
         run: npm install -D -E electron@latest electron-builder@latest
